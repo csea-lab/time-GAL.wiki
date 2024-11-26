@@ -1,4 +1,4 @@
-# Guide to Formating Data into Your New Toolbox
+# Guide to Formating Data into the Time-GAL Toolbox
 
 ## Prepare Your Data
 
