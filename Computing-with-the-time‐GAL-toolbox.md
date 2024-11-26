@@ -1,34 +1,79 @@
-# Guide to Formating Data into Your New Toolbox
+# Guide to compute time-GAL decoding using the toolbox
 
-## Prepare Your Data
+## Input data
 
 Input data for the toolbox must be a 3-dimensional matrix containing the neural response for all channels, time, and trials. This must be the format always fed to the toolbox to properly compute GAL decoding. This matrix shape must be for the condition A and also for the condition B, independently for each condition to compare. In other words, the toolbox needs 2 matrices channel, time, trials.
 
 Also, the toolbox needs to know from all the trials contained in these matrices, which one belongs to each subject. Thus, one vector must be provided for each condition indicating the number of the subject in each position of the third dimension of the matrices.
 
+See Importing data Wiki page for more.
 
-## Use the groupCondition() function
+## Core of the time-GAL() function
 
-If you have EEGlab shape mat files or your data similar to our examples with channel,time,trials format, you may use the groupCondition() function 
+The time-GAL() function represents the core of the toolbox and it computes all the decoding steps. The Processing steps are:
+
+1) Calculation of the Generalization Across Location (GAL) matrices (Backward model).
+2) Calcualtion of the Correlation matrices (Forward model).
+3) Statistical analysis.
+4) Combination of the time-GAL and topography across trial.
+
+## Parameters
+
+The timeGAL() function requires the data matrix of conditions A and B followed by the list of subjects ID order.
+
+    ```
+    [timeGALoutput] = timeGAL(conditionA, conditionB, listA, listB)
+    ```
+
+After this, several parameters can be added into the function input to modify the computation.
+
+    ```
+     'ParallelComputing' = true/false.
+     'ParallelComputingCores' = number of workers/cores to create parpool.
+     'Channels' = vector that indicates the computation of only certain channels
+     'Time' = vector that indicates the temporal windows of analysis.
+     'FileName' = file name where save output of the TimeGAL toolbox.
+     'AlphaGAL' = threshold for statistical analysis of GAL matrices (default = 0.05), corrected by Bonferroni.
+     'AlphaCorrelation' = threshold for statistical analysis of Correlation matrices (default = 0.01)
 
     ```
 
-    [conditionA, listA] = groupCondition(path, condition)
-    [conditionA, listA] = groupCondition(path, condition)
+## Why Parallel Computing?
 
-    ```
+The time-GAL toolbox needs to perform a huge amount of multi-variate analysis, specifically training linear discriminant analysis (LDA) classifiers. This process needs a lot of time to compute. Therefore, the toolbox can take advantage of the parallel computing toolbox (built-in) to parallelize the CPU processing. 
+However, user must be aware that parallelization of the process takes RAM, so it could end up slowing the machine or stopping MATLAB. Therefore, an appropriate number of cores should be established (parameter 'ParallelComputingCores'). 
+Also, note that a valid parallel computing toolbox license is required for the use of this feature of the toolbox. Otherwise, the time-GAL toolbox can independently compute the decoding process, but showing slower latencies than using parallelization.
 
-## Why all in single matrices?
+## Output
 
-The time-GAL toolbox needs to perform multi-variate analysis and it needs all data loaded in the RAM anytime. This ensures that all calculations can be done in time, and does not require to load data every time. This feature allows the decoder to work at the single-trial level and in a leave-one-out cross validation (LOOCV) fashion to ensure the usage of all the neural information.
+Once the time-GAL toolbox finish, the output of the function consists of a structure that contains all the important information divided in:
 
-## RAM issues?
+        GeneralizationMatrix.GAL = GAL matrices (subject by channel by channel).
+        GeneralizationMatrix.Topography = Diagonal of GAL.
+        GeneralizationMatrix.GALmask = Mask of statistical significant GAL.
+        GeneralizationMatrix.GALmaskPos =  Mask of direct statisticallly significant GAL.
+        GeneralizationMatrix.GALmaskNeg = Mask of inverse statistically significant GAL.
+        
+        CorrelationMatrix.CorrelationR = Pearson's correlation (channel by time).
+        CorrelationMatrix.CorrelationP = P-value of correlation (channel by time).
+        CorrelationMatrix.CorrelationMask = Mask of statistically significant correlations.
+        
+        TimeGAL.TimeGAL = Time-GAL decoding (channel by channel by time).
+        TimeGAL.TimeTopography = Topography across time (channel by time).
+        
+        Parameters.alphaGAL
+        Parameters.alphaCorrelation
+        Parameters.Parallel 
+        Parameters.ParallelCores
+        Parameters.Channels
+        Parameters.Time
+        Parameters.FileName
+        Parameters.ListOfSubjects = List of which subjects where included.
+        Parameters.InputAverage = [{mean(condition1,3)},{mean(condition2,3)}],
 
-Since the toolbox needs to allocate all the information to analysis in the computer's RAM space, it can run out in low-resources units or when struggling with huge amounts of trials or subjects. Regarding this issue, two options are possible:
-1) Reduce the quantity of time points, i.e. down-sampling the data. This reduction results in smaller data matrices for conditions A and B, thus allowing the toolbox to require less RAM and also speeding up the computations.
-In this regard, the function groupCondition() have the parameter "Downsample" to reduce the frequency sampling (Fs) of input data.
-2) Sometimes, researchers are not interest in exploring all the time window length. Thus, time-GAL toolbox can be used in shorter time windows computing each time the decoding processes. For example, in a cognitive task where there are more than one trigger and paradigm step, splitting data and time-GAL analysis can be useful both in computational resources and research purposes.
 
-## (!) Unbalanced data
+This data allows to visualize all the results and explore the decoding matrices. Importantly, GeneralizationMatrix saves the GAL results, i.e. the decoding computations that took most of the time.
 
-The time-GAL toolbox relies on linear discriminant analysis (LDA) classifier models. Usually, classifier model algorithms are highly sensitive to the unbalance of data in terms of number of observations. If one of the conditions presents significantly more trials than the other, the classifier may bias by learning the unbalance itself and not the neural patterns underling the true differences between conditions. As result, the decoding rates will be overestimated showing fictitious high accuracy levels. 
+## (!) Saving data
+
+The time-GAL toolbox takes a long time (from minutes to hours depending on length of time domain, number of trials, and number of subjects). Therefore, it is important to save the toolbox output in order to avoid losing the information. To this end, the parameter 'FileName' allows the user to add a name for a file to be saved the timeGALoutput at the end of the function. Its usage is highly recomended to avoid repeating heavily computational efforts.
