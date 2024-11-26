@@ -21,13 +21,13 @@ The time-GAL() function represents the core of the toolbox and it computes all t
 
 The timeGAL() function requires the data matrix of conditions A and B followed by the list of subjects ID order.
 
-    ```
+
     [timeGALoutput] = timeGAL(conditionA, conditionB, listA, listB)
-    ```
+
 
 After this, several parameters can be added into the function input to modify the computation.
 
-    ```
+
      'ParallelComputing' = true/false.
      'ParallelComputingCores' = number of workers/cores to create parpool.
      'Channels' = vector that indicates the computation of only certain channels
@@ -36,7 +36,7 @@ After this, several parameters can be added into the function input to modify th
      'AlphaGAL' = threshold for statistical analysis of GAL matrices (default = 0.05), corrected by Bonferroni.
      'AlphaCorrelation' = threshold for statistical analysis of Correlation matrices (default = 0.01)
 
-    ```
+
 
 ## Why Parallel Computing?
 
