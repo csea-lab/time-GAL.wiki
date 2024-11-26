@@ -76,4 +76,4 @@ This data allows to visualize all the results and explore the decoding matrices.
 
 ## (!) Saving data
 
-The time-GAL toolbox takes a long time (from minutes to hours depending on length of time domain, number of trials, and number of subjects). Therefore, it is important to save the toolbox output in order to avoid losing the information. To this end, the parameter 'FileName' allows the user to add a name for a file to be saved the timeGALoutput at the end of the function. Its usage is highly recomended to avoid repeating heavily computational efforts.
+The time-GAL toolbox takes a long time (from minutes to hours depending on length of time domain, number of trials, and number of subjects). Therefore, it is important to save the toolbox output in order to avoid losing the information. To this end, the parameter 'FileName' allows the user to add a name for a file to be saved the timeGALoutput at the end of the function. Its usage is highly recomended to avoid repeating heavy computational efforts.
